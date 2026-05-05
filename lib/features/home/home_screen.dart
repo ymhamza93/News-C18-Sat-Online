@@ -4,6 +4,8 @@ import 'package:news/features/home/views/sources_view/sources_view.dart';
 import 'package:news/features/home/widgets/custom_drawer.dart';
 import 'package:news/models/category_model.dart';
 
+import '../../core/resources/routes_manager.dart';
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -22,7 +24,9 @@ class _HomeScreenState extends State<HomeScreen> {
         title: 
             Text(title),
         actions: [
-          IconButton(onPressed: (){}, icon: Icon(Icons.search))
+          IconButton(onPressed: (){
+            Navigator.pushNamed(context, RoutesManger.searchScreen);
+          }, icon: Icon(Icons.search))
         ],
       ),
       drawer:CustomDrawer(goToHome: goToHome,  ),

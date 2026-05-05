@@ -25,12 +25,21 @@ class APIService {
     return sourcesResponse.sources;
   }
 
-  static Future<List<Article>?>getArticles(Source source, [String? searchKey]) async {
-    Uri url = Uri.https(baseUrl, articlesEndPoint, {
+  static Future<List<Article>?> getArticles([
+    Source? source,
+    String? searchKey,
+    int page = 1,
+  ]) async {
+    Map<String, dynamic> queryParams = {
       'apiKey': apiKey,
-      'sources': source.id,
-      'q': searchKey,
-    });
+      'page': '$page',
+      'pageSize': '20',
+    };
+
+    if (source != null) queryParams['sources'] = source.id;
+    if (searchKey != null && searchKey.isNotEmpty) queryParams['q'] = searchKey;
+
+    Uri url = Uri.https(baseUrl, articlesEndPoint, queryParams);
     http.Response serverResponse = await http.get(url);
     var json = jsonDecode(serverResponse.body);
     ArticlesResponse articlesResponse = ArticlesResponse.fromJson(json);
