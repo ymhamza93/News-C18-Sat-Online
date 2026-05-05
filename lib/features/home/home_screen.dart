@@ -10,10 +10,7 @@ class HomeScreen extends StatefulWidget {
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 
-
-
 }
-
 class _HomeScreenState extends State<HomeScreen> {
   late Widget view = CategoriesView(onCategoryItemClicked: onCategoryItemClicked,);
 
@@ -22,7 +19,11 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: 
+            Text(title),
+        actions: [
+          IconButton(onPressed: (){}, icon: Icon(Icons.search))
+        ],
       ),
       drawer:CustomDrawer(goToHome: goToHome,  ),
       body: view,
