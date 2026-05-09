@@ -9,7 +9,6 @@ class SearchViewModel extends ChangeNotifier {
   int currentPage = 1;
   String currentQuery = "";
 
-  // دالة البحث الجديد
   void search(String query) async {
     print("Searching for: $query");
     if (query.isEmpty) {
@@ -28,14 +27,11 @@ class SearchViewModel extends ChangeNotifier {
     isLoading = false;
     notifyListeners();
   }
-
-  // دالة تحميل المزيد (Pagination)
   void loadMore() async {
     currentPage++;
     var newArticles = await APIService.getArticles(null,currentQuery, currentPage);
     if (newArticles != null && newArticles.isNotEmpty) {
-      articles.addAll(newArticles); // إضافة الجديد للقائمة الحالية
-      notifyListeners();
+      articles.addAll(newArticles);
     }
   }
 }

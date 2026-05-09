@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:news/features/home/widgets/search/search_view_model.dart';
 import 'package:provider/provider.dart';
-import '../../views/sources_view/article_item.dart'; // تأكدي أن هذا هو اسم الودجت لديكِ لتعرض الخبر
+import 'package:url_launcher/url_launcher.dart';
+import '../../views/sources_view/article_item.dart';
+import 'package:news/core/resources/colors_manager.dart';
 
 class SearchScreen extends StatefulWidget {
   static const String routeName = 'search_screen';
@@ -11,54 +13,48 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
-  // 1. إنشاء نسخة من الـ ViewModel والـ ScrollController
-  SearchViewModel viewModel = SearchViewModel();
+   SearchViewModel viewModel = SearchViewModel();
   final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
-
-    // 2. إضافة مستمع للسكرول (Listener) لاكتشاف متى وصل المستخدم لآخر القائمة
     _scrollController.addListener(() {
-      // إذا كانت المسافة التي سكرولها المستخدم >= أقصى طول للقائمة
-      if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
-        viewModel.loadMore(); // اطلب من الـ ViewModel تحميل الصفحة التالية
+      if (_scrollController.position.pixels >=
+          _scrollController.position.maxScrollExtent - 200) {
+        viewModel.loadMore();
       }
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    // 3. استخدام ChangeNotifierProvider لربط الشاشة بالـ ViewModel
     return ChangeNotifierProvider(
       create: (context) => viewModel,
       child: Scaffold(
         appBar: AppBar(
-          // 4. وضع الـ TextField في الـ AppBar
           title: TextField(
-            autofocus: true, // يفتح الكيبورد تلقائياً عند فتح الشاشة
+            autofocus: true,
             onChanged: (text) {
-              viewModel.search(text); // نرسل ما يكتبه المستخدم للـ ViewModel فوراً
+              viewModel.search(
+                text,
+              );
             },
-            style: const TextStyle(color: Colors.white, fontSize: 18),
-            decoration: const InputDecoration(
+            style: TextStyle(color: ColorsManager.white, fontSize: 18),
+            decoration: InputDecoration(
               hintText: 'Search for articles...',
-              hintStyle: TextStyle(color: Colors.white70),
-              border: InputBorder.none, // إخفاء الخط السفلي الافتراضي
+              hintStyle: TextStyle(color: ColorsManager.white),
+              border: InputBorder.none,
             ),
           ),
         ),
         body: Consumer<SearchViewModel>(
           builder: (context, vm, child) {
-            // 5. التعامل مع حالات الشاشة المختلفة (تحميل، بيانات، قائمة فارغة)
-
             if (vm.isLoading) {
-              return const Center(child: CircularProgressIndicator());
+              return Center(child: CircularProgressIndicator());
             }
-
             if (vm.articles.isEmpty) {
-              return const Center(
+              return Center(
                 child: Text(
                   "No articles found. Try searching for something else!",
                   textAlign: TextAlign.center,
@@ -66,13 +62,31 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
               );
             }
-
-            // 6. عرض القائمة باستخدام ListView.builder
             return ListView.builder(
-              controller: _scrollController, // ربط الـ Controller بالقائمة (مهم جداً للـ Pagination)
+              controller:
+                  _scrollController,
               itemCount: vm.articles.length,
               itemBuilder: (context, index) {
-                return ArticleItem(article: vm.articles[index]);
+                var article = vm.articles[index];
+                return InkWell(
+                  onTap: () async {
+                    final Uri url = Uri.parse(article.url ?? "");
+                    if (await canLaunchUrl(url)) {
+                      await launchUrl(
+                        url,
+                        mode: LaunchMode
+                            .externalApplication,
+                      );
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text("Could not launch this article"),
+                        ),
+                      );
+                    }
+                  },
+                  child: ArticleItem(article: article),
+                );
               },
             );
           },
@@ -83,7 +97,6 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   void dispose() {
-    // 7. تنظيف الذاكرة عند إغلاق الشاشة
     _scrollController.dispose();
     super.dispose();
   }

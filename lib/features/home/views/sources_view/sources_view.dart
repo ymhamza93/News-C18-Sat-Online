@@ -59,9 +59,9 @@ class _SourcesViewState extends State<SourcesView> {
                 child: CachedNetworkImage(
                   imageUrl: article.urlToImage ?? '',
                   placeholder: (context, url) =>
-                      const Center(child: CircularProgressIndicator()),
+                      Center(child: CircularProgressIndicator()),
                   errorWidget: (context, url, error) =>
-                      const Icon(Icons.error, color: Colors.white),
+                      Icon(Icons.error, color: Colors.white),
                 ),
               ),
               SizedBox(height: 16.h),
@@ -102,7 +102,7 @@ class _SourcesViewState extends State<SourcesView> {
                       );
                     } else {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                         SnackBar(
                           content: Text("Could not launch this article"),
                         ),
                       );

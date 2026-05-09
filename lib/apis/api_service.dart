@@ -9,7 +9,7 @@ import 'package:news/models/category_model.dart';
 
 class APIService {
   static const String baseUrl = "newsapi.org";
-  static const String apiKey = "811d8ca53d0d4ff281843e66552efcee";
+  static const String apiKey = "6d2305b259df47e9b855c08df12ef67f";
   static const String sourcesEndPoint = "/v2/top-headlines/sources";
   static const String articlesEndPoint = "/v2/everything";
 
@@ -25,15 +25,11 @@ class APIService {
     return sourcesResponse.sources;
   }
 
-  static Future<List<Article>?> getArticles([
-    Source? source,
-    String? searchKey,
-    int page = 1,
-  ]) async {
+  static Future<List<Article>?>getArticles([Source? source, String? searchKey, int page=1]) async {
     Map<String, dynamic> queryParams = {
       'apiKey': apiKey,
       'page': '$page',
-      'pageSize': '20',
+      'pageSize': '10',
     };
 
     if (source != null) queryParams['sources'] = source.id;
