@@ -10,7 +10,6 @@ class SearchViewModel extends ChangeNotifier {
   String currentQuery = "";
 
   void search(String query) async {
-    print("Searching for: $query");
     if (query.isEmpty) {
       articles = [];
       notifyListeners();
